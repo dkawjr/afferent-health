@@ -1,5 +1,5 @@
 ﻿<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -289,25 +289,13 @@
   html{scroll-behavior:smooth}
 
   /* ---- minimal landing ---- */
-  main{min-height:100svh; display:flex; flex-direction:column; justify-content:center;
-       gap:clamp(40px,7svh,72px); padding:clamp(32px,6svh,64px) 0}
-  .hero{min-height:0; display:flex; align-items:center; padding:0}
+  main{min-height:100svh; display:block}
+  .hero{min-height:min(66svh,700px); display:flex; align-items:center; padding:clamp(56px,7vh,84px) 0 clamp(26px,4vh,44px)}
   .define{font-family:var(--serif); font-style:italic; font-size:clamp(16px,1.6vw,19px);
-          line-height:1.5; color:var(--muted); margin:0 auto 24px; max-width:76ch}
+          line-height:1.5; color:var(--muted); margin:20px auto 0; max-width:76ch}
   .hero .mission{font-family:var(--serif); font-size:clamp(20px,2.1vw,25px); line-height:1.45; color:var(--ink);
                  letter-spacing:-.008em; max-width:56ch; margin:clamp(38px,5.5vh,56px) auto 0}
   .hero .mission span{display:block}
-  .hero h1.wordmark{display:flex; align-items:center; justify-content:center; gap:0;
-                    width:max-content; max-width:100%; color:var(--ink); font-family:Georgia, "Times New Roman", serif;
-                    font-style:italic; font-weight:600; font-size:clamp(32px,8vw,106px); letter-spacing:-.045em}
-  .wordmark span{white-space:nowrap}
-  .wordmark svg{width:1.65em; height:.7em; margin-right:-.55em; transform:translateY(.07em);
-                flex:0 0 auto; overflow:visible}
-  .wordmark path{fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
-  @media (min-width:1000px){
-    .hero .mission{max-width:none; font-size:clamp(15px,1.5vw,22px)}
-    .hero .mission span{white-space:nowrap}
-  }
   .principals{padding:clamp(26px,4vh,44px) 0}
   .p-list{display:flex; justify-content:center; align-items:flex-start; flex-wrap:wrap;
           gap:clamp(28px,5vw,84px); margin-top:6px}
@@ -352,12 +340,11 @@
                    font-family:var(--mono); font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink);
                    background:var(--paper); transition:background .18s ease, color .18s ease}
   .capability-link:hover{background:var(--accent); color:var(--paper)}
-  .contact{padding:0; border:0}
+  .contact{padding:clamp(18px,2.5vh,28px) 0 clamp(28px,4vh,42px)}
   .contact-block{text-align:center}
   .contact .eyebrow{font-size:15.5px; margin-bottom:12px}
-  .contact .eyebrow a{display:inline; padding:0; border:0; color:var(--ink); background:none;
-                       text-underline-offset:5px; text-decoration-thickness:1px}
-  .contact .eyebrow a:hover{text-decoration:underline}
+  .contact .eyebrow a{display:inline-flex; align-items:center; justify-content:center; padding:14px 20px; border:1px solid var(--accent); color:var(--paper); background:var(--accent); transition:background .16s ease, color .16s ease, transform .16s ease}
+  .contact .eyebrow a:hover{background:var(--paper); color:var(--accent); transform:translateY(-2px)}
   .contact-block .c-city{font-family:var(--serif); font-size:clamp(16px,1.6vw,19px); color:var(--muted)}
   .site-footer{position:relative; z-index:1; border-top:1px solid var(--rule); padding:28px 0 32px; background:var(--surface)}
   .naics-label{font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); text-align:center}
@@ -372,11 +359,11 @@
   @media (max-width:720px){
     html, body{width:100%; max-width:100%; overflow-x:clip}
     .wrap{width:100%; max-width:100%; padding-left:18px; padding-right:18px}
-    .hero{min-height:0; padding:0}
+    .hero{min-height:auto; padding:44px 0 28px}
     .wave svg{height:min(22vh,180px)}          /* trace scaled to the smaller headline */
     #traceDim{opacity:.13}
     .net-wrap{opacity:.5}                       /* calmer substrate at phone density */
-    .define{font-size:15px; line-height:1.55; margin:0 auto 20px; padding:0 6px; max-width:100%; overflow-wrap:anywhere}
+    .define{font-size:15px; line-height:1.55; margin-top:16px; padding:0 6px; max-width:100%; overflow-wrap:anywhere}
     .hero .mission{font-size:17.5px; line-height:1.55; margin-top:30px; padding:0 4px; max-width:100%; overflow-wrap:anywhere}
     .principals{padding:26px 0 32px}
     .principals .eyebrow, .contact .eyebrow{font-size:13.5px; margin-bottom:14px}
@@ -386,7 +373,7 @@
     .p-item .profile-detail{font-size:13.5px; line-height:1.5; max-width:38ch; overflow-wrap:anywhere}
     .p-item .profile-lines{font-size:13.5px; line-height:1.45; max-width:100%; gap:2px; overflow-wrap:anywhere}
     .p-item .role{font-size:10.5px; margin-top:5px; max-width:100%; overflow-wrap:anywhere}
-    .contact{padding:0}
+    .contact{padding:16px 0 max(20px, env(safe-area-inset-bottom))}
     .contact .eyebrow{margin-bottom:8px}
     .contact-block .c-city{font-size:15px}
     .partners{padding:44px 0 24px}
@@ -409,7 +396,6 @@
 
   <section class="hero" aria-label="Introduction">
     <div class="wrap">
-      <p class="define">afferent - /ˈafərənt/ - adj. conducting signals toward a central structure.</p>
       <div class="h1wrap">
         <div class="wave" aria-hidden="true">
           <svg viewBox="0 0 1600 300" preserveAspectRatio="none">
@@ -417,9 +403,100 @@
             <path id="tracePulse" d=""/>
           </svg>
         </div>
-        <h1 class="wordmark" aria-label="Afferent Health"><svg viewBox="0 0 190 80" aria-hidden="true" focusable="false"><path d="M2 44 H32 C42 44 45 43 49 29 C52 18 55 11 59 18 C65 29 66 63 71 65 C77 68 79 29 88 32 C97 35 96 44 111 44 H188"/></svg><span>Afferent Health</span></h1>
+        <h1>Afferent Health</h1>
       </div>
-      <p class="mission"><span>We are an AI, data analytics, clinical, and scientific consulting firm for corporate partners.</span><span>We support research, technology development, and evaluation, working efficiently to support your organization's mission.</span></p>
+      <p class="define">afferent - /ˈafərənt/ - adj. conducting signals toward a central structure.</p>
+      <p class="mission"><span>Afferent Health is an independent scientific and clinical R&amp;D intelligence firm.</span><span>We enable health systems, federal partners, and technology teams to transform complex clinical data into deployable decision-support capabilities by integrating advanced ML/AI development with the specialized expertise and personnel required for execution.</span></p>
+    </div>
+  </section>
+
+  <section class="principals" id="principals">
+    <div class="wrap">
+      <p class="eyebrow">Team</p>
+      <div class="p-list">
+        <div class="p-item">
+          <h3 class="profile-name"><a href="https://www.linkedin.com/in/dkawjr/" target="_blank" rel="noopener">D. K. Adrian Williams, MSc</a></h3>
+          <div class="profile-lines">
+            <p>MD-PhD Candidate</p>
+            <p>Computational Neuroscientist</p>
+            <p>Multimodal Clinical AI &amp; Signal Processing</p>
+            <p class="profile-specialty"><strong>Founder &amp; Principal</strong></p>
+          </div>
+        </div>
+        <div class="p-item">
+          <h3 class="profile-name"><a href="https://weillcornell.org/joseph-scarpa-md-phd" target="_blank" rel="noopener">Joseph Scarpa, MD, PhD</a></h3>
+          <div class="profile-lines">
+            <p>Assistant Professor of Anesthesiology</p>
+            <p>Fellowship-Trained Liver Transplant Anesthesiologist</p>
+            <p>Computational Biology &amp; Multi-omics</p>
+            <p>NIA-Funded Principal Investigator</p>
+            <p class="profile-specialty"><strong>Medical Specialist</strong></p>
+          </div>
+        </div>
+        <div class="p-item">
+          <h3 class="profile-name"><a href="https://einsteinmed.edu/faculty/11126/ruben-coen-cagli" target="_blank" rel="noopener">Ruben Coen-Cagli, PhD</a></h3>
+          <div class="profile-lines">
+            <p>Associate Professor of Systems &amp; Computational Biology, Neuroscience, &amp; Ophthalmology</p>
+            <p>Physicist &amp; Computational Neuroscientist</p>
+            <p>NIH/NEI-Funded Principal Investigator</p>
+            <p class="profile-specialty"><strong>Scientific/AI Specialist</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="capabilities" id="capabilities">
+    <canvas id="capnet" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="eyebrow">Capabilities</p>
+      <h2>From complex clinical data to evidence, validation, and usable decision support.</h2>
+      <p class="note">Afferent provides the clinical and scientific workstream needed to define the problem, build the solution, and prove it works in practice.</p>
+      <div class="cap-grid">
+        <article class="cap">
+          <p class="ch">Clinical data</p>
+          <h3>Complete-record intelligence</h3>
+          <p>We link and analyze waveforms, monitor data, laboratory results, health records, and clinical text to measure the problem and find actionable signal.</p>
+        </article>
+        <article class="cap">
+          <p class="ch">Clinical AI</p>
+          <h3>Physiological models and decision support</h3>
+          <p>We build models from raw physiological signals and the clinical record, then translate them into monitoring, prediction, and decision-support tools.</p>
+        </article>
+        <article class="cap">
+          <p class="ch">Validation and delivery</p>
+          <h3>Evidence that holds up in practice</h3>
+          <p>We test performance, safety, bias, and reliability across patients and sites. For prime-led federal teams, we define the clinical workflow, validation plan, acceptance measures, and specialist support needed to deliver.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="partners" id="partners">
+    <div class="wrap">
+      <h2>Partners</h2>
+      <div class="partner-grid">
+        <a class="partner-card vetsez" href="https://vetsez.com/" target="_blank" rel="noopener" aria-label="Visit VetsEZ">
+          <img src="assets/partners/vetsez.png" alt="VetsEZ">
+        </a>
+        <a class="partner-card ezlabs" href="https://ezlabs.io/" target="_blank" rel="noopener" aria-label="Visit EZ Labs">
+          <img src="assets/partners/ezlabs.png" alt="EZ Labs">
+        </a>
+        <a class="partner-card mind" href="https://mindcomputing.com/" target="_blank" rel="noopener" aria-label="Visit Mind Computing">
+          <img src="assets/partners/mind-computing.png" alt="Mind Computing">
+        </a>
+        <a class="partner-card ezcomputing" href="https://ezcjv.com/" target="_blank" rel="noopener" aria-label="Visit EZ Computing">
+          <img src="assets/partners/ez-computing.png" alt="EZ Computing">
+        </a>
+        <a class="partner-card lelantos" href="https://lelantosgroup.org/" target="_blank" rel="noopener" aria-label="Visit Lelantos Group">
+          <img src="assets/partners/lelantos-group.png" alt="Lelantos Group">
+        </a>
+      </div>
+      <div class="capability-cta">
+        <a class="capability-link" href="Afferent_Health_Capability_Statement.pdf" target="_blank" rel="noopener">
+          View capability statement <span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -434,6 +511,12 @@
 
 <footer class="site-footer">
   <div class="wrap">
+    <p class="naics-label">SAM.gov NAICS</p>
+    <div class="naics-list">
+      <span><strong>541690</strong> Other Scientific and Technical Consulting Services</span>
+      <span><strong>541715</strong> Research and Development in the Physical, Engineering, and Life Sciences (except Nanotechnology and Biotechnology)</span>
+      <span><strong>541512</strong> Computer Systems Design Services</span>
+    </div>
     <p class="footer-fine">Afferent Health LLC · New York, NY · <a href="mailto:contact@afferenthealth.com">contact@afferenthealth.com</a> · afferenthealth.com</p>
   </div>
 </footer>
