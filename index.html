@@ -386,13 +386,18 @@
   /* ---- mobile refinements (desktop untouched above 720px) ---- */
   @media (max-width:720px){
     html, body{width:100%; max-width:100%; overflow-x:clip}
-    .wrap{width:100%; max-width:100%; padding-left:18px; padding-right:18px}
+    main{min-height:auto; justify-content:flex-start; gap:clamp(28px,4.5svh,38px);
+         padding:clamp(36px,7svh,64px) 0 clamp(32px,5svh,48px)}
+    .wrap{width:100%; max-width:100%; padding-inline:clamp(18px,5.6vw,30px)}
     .hero{min-height:0; padding:0}
     .wave svg{height:min(22vh,180px)}          /* trace scaled to the smaller headline */
     #traceDim{opacity:.13}
     .net-wrap{opacity:.5}                       /* calmer substrate at phone density */
-    .define{font-size:15px; line-height:1.55; margin:0 auto 20px; padding:0 6px; max-width:100%; overflow-wrap:anywhere}
-    .hero .mission{font-size:17.5px; line-height:1.55; margin-top:30px; padding:0 4px; max-width:100%; overflow-wrap:anywhere}
+    .define{font-size:15px; line-height:1.5; margin:0 auto 20px; max-width:36ch; text-wrap:balance}
+    .hero .mission{font-size:17.5px; line-height:1.5; margin:26px auto 0; max-width:38ch; text-wrap:balance}
+    .hero .mission span + span{margin-top:.8rem}
+    .hero .ford-quote{max-width:34ch; margin-top:28px}
+    .ford-quote figcaption{margin-top:5px}
     .principals{padding:26px 0 32px}
     .principals .eyebrow, .contact .eyebrow{font-size:13.5px; margin-bottom:14px}
     .p-list{width:100%; min-width:0; gap:20px}
@@ -402,7 +407,7 @@
     .p-item .profile-lines{font-size:13.5px; line-height:1.45; max-width:100%; gap:2px; overflow-wrap:anywhere}
     .p-item .role{font-size:10.5px; margin-top:5px; max-width:100%; overflow-wrap:anywhere}
     .contact{padding:0}
-    .contact .eyebrow{margin-bottom:8px}
+    .contact .eyebrow{margin-bottom:4px}
     .contact-block .c-city{font-size:15px}
     .partners{padding:44px 0 24px}
     .partner-grid{width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:26px}
@@ -412,6 +417,10 @@
     .partner-card.lelantos img{max-height:86px}
     .capability-link{max-width:100%; justify-content:center; text-align:center}
     .naics-list{display:grid; gap:7px; padding:0 10px; font-size:10.5px}
+    .site-footer{padding:30px 0 24px}
+    .associates{padding:0}
+    .associate-list{gap:10px; margin-top:20px}
+    .footer-fine{margin:24px auto 0}
   }
 </style>
 
