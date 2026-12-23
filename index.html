@@ -308,15 +308,11 @@
     .hero .mission{max-width:none; font-size:clamp(15px,1.5vw,22px)}
     .hero .mission span{white-space:nowrap}
   }
-  .principals{padding:0}
-  .p-list{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:1120px;
-          gap:16px; margin:0 auto}
-  .p-item{text-align:center}
-  .p-item h3{font-size:clamp(18px,1.8vw,24px)}
-  @media (max-width:1010px){
-    .p-list{grid-template-columns:1fr; gap:12px}
-    .p-item h3{font-size:21px}
-  }
+  .principals{padding:clamp(26px,4vh,44px) 0}
+  .p-list{display:flex; justify-content:center; align-items:flex-start; flex-wrap:wrap;
+          gap:clamp(28px,5vw,84px); margin-top:6px}
+  .p-item{text-align:center; flex:1 1 280px; max-width:380px}
+  .p-item h3{font-size:clamp(21px,2vw,24px)}
   .p-item h3.profile-name{font-weight:600}
   .p-item h3 a{color:var(--ink); border-bottom:1px solid transparent; transition:color .16s ease, border-color .16s ease}
   .p-item h3 a:hover{color:var(--accent); border-bottom-color:var(--accent)}
@@ -402,10 +398,11 @@
     .hero .mission span + span{margin-top:.8rem}
     .hero .ford-quote{max-width:34ch; margin-top:28px}
     .ford-quote figcaption{margin-top:5px}
+    .principals{padding:26px 0 32px}
     .principals .eyebrow, .contact .eyebrow{font-size:13.5px; margin-bottom:14px}
-    .p-list{width:100%; min-width:0}
+    .p-list{width:100%; min-width:0; gap:20px}
     .p-item{width:100%; min-width:0; max-width:100%}
-    .p-item h3{font-size:clamp(18px,5.6vw,20px); max-width:100%; overflow-wrap:anywhere}
+    .p-item h3{font-size:20px; max-width:100%; overflow-wrap:anywhere}
     .p-item .profile-detail{font-size:13.5px; line-height:1.5; max-width:38ch; overflow-wrap:anywhere}
     .p-item .profile-lines{font-size:13.5px; line-height:1.45; max-width:100%; gap:2px; overflow-wrap:anywhere}
     .p-item .role{font-size:10.5px; margin-top:5px; max-width:100%; overflow-wrap:anywhere}
@@ -451,23 +448,6 @@
         <blockquote>“If I had asked people what they wanted, they would have said faster horses.”</blockquote>
         <figcaption>Attributed to Henry Ford</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="principals" id="principals" aria-labelledby="team-title">
-    <div class="wrap">
-      <h2 class="eyebrow" id="team-title">Team</h2>
-      <div class="p-list">
-        <div class="p-item">
-          <h3 class="profile-name"><a href="https://www.linkedin.com/in/dkawjr/" target="_blank" rel="noopener">D. K. Adrian Williams, MSc</a></h3>
-        </div>
-        <div class="p-item">
-          <h3 class="profile-name"><a href="https://weillcornell.org/joseph-scarpa-md-phd" target="_blank" rel="noopener">Joseph Scarpa, MD, PhD</a></h3>
-        </div>
-        <div class="p-item">
-          <h3 class="profile-name"><a href="https://einsteinmed.edu/faculty/11126/ruben-coen-cagli" target="_blank" rel="noopener">Ruben Coen-Cagli, PhD</a></h3>
-        </div>
-      </div>
     </div>
   </section>
 
