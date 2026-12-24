@@ -126,8 +126,12 @@
         width:100vw; display:grid; place-items:center; z-index:0; pointer-events:none}
   .wave svg{width:100%; height:min(38vh,330px); display:block}
   .wave path{fill:none; stroke:var(--accent); stroke-width:1.3; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke}
-  #traceDim{opacity:.16}
-  #tracePulse{opacity:.52}
+  #traceDim{opacity:.14}
+  #tracePulse{stroke:url(#sweep); opacity:.85}
+  #sweep stop{stop-color:var(--accent)}
+  @media(prefers-reduced-motion:reduce){
+    #tracePulse,.net-wrap{display:none}
+  }
 
   /* scroll cue */
   .cue{position:absolute; left:50%; bottom:clamp(24px,4.5vh,46px); transform:translateX(-50%);
@@ -250,7 +254,7 @@
   }
   #net{width:100%; height:100%; display:block}
   .net-wrap{
-    opacity:.78;
+    inset:0; opacity:.72;
     -webkit-mask-image:radial-gradient(ellipse 68% 60% at 50% 46%, transparent 0%, transparent 36%, #000 94%);
     mask-image:radial-gradient(ellipse 68% 60% at 50% 46%, transparent 0%, transparent 36%, #000 94%);
   }
@@ -422,9 +426,9 @@
     .wrap{width:100%; max-width:100%; padding-inline:clamp(18px,5.6vw,30px)}
     .hero{min-height:0; padding:0}
     .hero h1.wordmark{font-size:clamp(32px,9.75vw,57.6px)}
-    .wave svg{height:min(22vh,180px)}          /* trace scaled to the smaller headline */
+    .wave svg{height:clamp(116px,34vw,164px)}          /* trace scaled to the smaller headline */
     #traceDim{opacity:.13}
-    .net-wrap{opacity:.5}                       /* calmer substrate at phone density */
+    .net-wrap{opacity:.55}                       /* calmer substrate at phone density */
     .define{font-size:15px; line-height:1.5; margin:0 auto 20px; max-width:36ch; text-wrap:balance}
     .hero .mission{font-size:17.5px; line-height:1.5; margin:26px auto 0; max-width:38ch; text-wrap:balance}
     .hero .mission span + span{margin-top:.8rem}
@@ -469,6 +473,17 @@
       <div class="h1wrap">
         <div class="wave" aria-hidden="true">
           <svg viewBox="0 0 1600 300" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="0" x2="1600" spreadMethod="repeat">
+                <stop offset="0" stop-opacity="0"/>
+                <stop offset=".67" stop-opacity="0"/>
+                <stop offset=".80" stop-opacity=".17"/>
+                <stop offset=".88" stop-opacity=".60"/>
+                <stop offset=".90" stop-opacity=".93"/>
+                <stop offset=".926" stop-opacity="0"/>
+                <stop offset="1" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
             <path id="traceDim" d=""/>
             <path id="tracePulse" d=""/>
           </svg>
@@ -524,27 +539,25 @@
 
 <script>
   (function(){
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reduce = motion.matches;
 
-    // signature arterial trace - generated, not hand-authored
-    var dim = document.getElementById('traceDim');
-    var pulse = document.getElementById('tracePulse');
-    var beatAt = 0;   // rising edge each time the sweep crosses an R wave
-
-    if(dim && pulse){
-      // Real ECG (lead II) morphology, synthesized as a sum of Gaussians for the
-      // P, Q, R, S and T deflections - the standard McSharry-style ECG model.
-      // phase runs 0..1 across one RR interval; amplitudes are relative to R = 1.
+    // The sweep and its six network responses share the same elapsed time.
+    const dim = document.getElementById('traceDim');
+    const pulse = document.getElementById('tracePulse');
+    const sweep = document.getElementById('sweep');
+    const beats = 6, beatMs = 870, rPeak = .385;
+    let beatAt = 0;
+    if(dim && pulse && sweep){
       function gauss(a, mu, s, phase){ var d = phase - mu; return a * Math.exp(-(d*d)/(2*s*s)); }
       function ecg(phase){
         return gauss( 0.10, 0.200, 0.0280, phase)   // P wave, rounded, atrial depolarisation
              + gauss(-0.09, 0.355, 0.0080, phase)   // Q, small septal downstroke
-             + gauss( 1.00, 0.385, 0.0095, phase)   // R, tall and narrow
+             + gauss( 1.00, rPeak, 0.0095, phase)   // R, tall and narrow
              + gauss(-0.22, 0.420, 0.0110, phase)   // S
              + gauss( 0.28, 0.620, 0.0480, phase);  // T wave, broad, upright in lead II
       }
-      var W=1600, beatPx=260, baseY=196, ampPx=150, stepPx=2, d=[];
-      var nBeats = W / beatPx;
+      const W = 1600, beatPx = W / beats, baseY = 196, ampPx = 150, stepPx = 1, d = [];
       for(var x=0; x<=W; x+=stepPx){
         var y = baseY - ampPx * ecg((x % beatPx) / beatPx);
         d.push((x === 0 ? 'M' : 'L') + x + ',' + y.toFixed(2));
@@ -553,159 +566,113 @@
       dim.setAttribute('d', dStr);
       pulse.setAttribute('d', dStr);
 
-      var len = pulse.getTotalLength();
-
-      if(reduce){
-        pulse.style.display = 'none';   // static full trace, no sweep
-      } else {
-        // a bright segment travels the trace continuously, like a monitor sweep
-        var seg = len * 0.15;
-        pulse.style.strokeDasharray = seg + ' ' + (len - seg);
-        var PERIOD = nBeats * 870;      // 870 ms per beat, so ~69 bpm
-        var start = null, lastBeat = -1;
-
-        function frame(ts){
-          if(start === null) start = ts;
-          var t = ((ts - start) % PERIOD) / PERIOD;
-          pulse.style.strokeDashoffset = String(-t * len);
-
-          // fire a beat event as the sweep head crosses each R wave, so the
-          // network downstream depolarises in time with the trace
-          var b = Math.floor(t * nBeats);
-          if(b !== lastBeat){ lastBeat = b; beatAt = ts; }
-
-          requestAnimationFrame(frame);
-        }
-        requestAnimationFrame(frame);
-      }
-    }
-
-    // ---- neural substrate: a layered net that fires with the heartbeat ----
-    var cv = document.getElementById('net');
-    if(cv && !reduce && cv.getContext){
-      var ctx = cv.getContext('2d');
-      var nodes = [], edges = [], signals = [], accent = '#1B4D3E';
-      try{ accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || accent; }catch(e){}
-
-      function rgba(hex, a){
-        var h = hex.replace('#',''); if(h.length===3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
-        var n = parseInt(h,16);
-        return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + a + ')';
-      }
-
-      function build(){
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        var w = cv.clientWidth, h = cv.clientHeight;
-        if(!w || !h) return;
-        cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+      const canvas = document.getElementById('net');
+      const ctx = canvas && canvas.getContext('2d');
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      let width, height, nodes, links;
+      // Stagger the junctions so that the brighter ones sit in the margins.
+      function layout(){
+        if(!ctx || motion.matches) return;
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        canvas.width = Math.round(width*dpr);
+        canvas.height = Math.round(height*dpr);
         ctx.setTransform(dpr,0,0,dpr,0,0);
-        nodes = []; edges = []; signals = [];
-        var per = [5,9,12,12,9,5], L = per.length;
-        for(var l=0;l<L;l++){
-          for(var i=0;i<per[l];i++){
-            var x = (l+0.5)/L*w, y = (i+0.5)/per[l]*h;
-            nodes.push({l:l, x:x, y:y, bx:x, by:y,
-                        ph:Math.random()*Math.PI*2,
-                        drift: 8 + Math.random()*14,
-                        r: 1.5 + Math.random()*1.6, lit:0});
-          }
-        }
-        for(var a=0;a<nodes.length;a++){
-          for(var b2=0;b2<nodes.length;b2++){
-            if(nodes[b2].l === nodes[a].l + 1 && Math.random() < 0.34){
-              edges.push({a:a, b:b2});
+        ctx.fillStyle = ctx.strokeStyle = accent;
+        nodes = [];
+        links = [];
+        const small = width < 720;
+        let previous = [];
+        for(let col = -1; col <= beats; col++){
+          const column = [];
+          const rows = (small ? 5 : 7) + (col+1)%3;
+          for(let row = 0; row < rows; row++){
+            const phase = 13.49*row + 7.51*col;
+            const focus = row === 0 || row === rows-1;
+            const x = (col + rPeak + (focus ? 0 : .28*Math.sin(phase))) / beats;
+            let y = (row + .5 + .26*Math.sin(phase*2.1)) / rows;
+            if(small && focus) y = (row === 0 ? .037 : .952) + .013*Math.sin(phase);
+            const node = {col, phase, focus, x:x*width, y:y*height};
+            nodes.push(node);
+            column.push(node);
+            // Only one of the nearby links carries the pulse to the next column.
+            if(previous.length){
+              const last = previous.length-1;
+              const match = Math.round(row*last/(rows-1));
+              const step = row < rows/2 ? 1 : -1;
+              links.push({a:previous[match], b:node, active:focus});
+              if(!small || row%2 === 0) links.push({a:previous[match+step], b:node});
+              if(!small && row%3 === 1) links.push({a:previous[match+step*2], b:node});
             }
           }
+          previous = column;
         }
       }
-
-      function emit(){
-        // one quiet signal per beat, so the substrate breathes rather than swarms
-        for(var k=0;k<1;k++){
-          var cands = [];
-          for(var e=0;e<edges.length;e++) if(nodes[edges[e].a].l === 0) cands.push(e);
-          if(!cands.length) return;
-          signals.push({e:cands[(Math.random()*cands.length)|0], t:0, sp:0.010 + Math.random()*0.012});
-        }
+      function dot(x,y,r,alpha){
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(x,y,r,0,Math.PI*2);
+        ctx.fill();
       }
-
-      var lastSeen = -1, t0 = null;
-      function draw(ts){
-        if(t0 === null) t0 = ts;
-        var w = cv.clientWidth, h = cv.clientHeight;
-        ctx.clearRect(0,0,w,h);
-
-        if(beatAt !== lastSeen){ lastSeen = beatAt; emit(); }
-
-        // gentle drift keeps the substrate alive
-        for(var i=0;i<nodes.length;i++){
-          var n = nodes[i], tt = (ts - t0)/1000;
-          n.x = n.bx + Math.cos(tt*0.24 + n.ph) * n.drift;
-          n.y = n.by + Math.sin(tt*0.19 + n.ph*1.7) * n.drift * 0.7;
-          if(n.lit > 0) n.lit -= 0.016;
-        }
-
+      function draw(phase){
+        if(!ctx) return;
+        ctx.clearRect(0,0,width,height);
+        ctx.globalAlpha = .132;
         ctx.lineWidth = 1;
-        for(var e2=0;e2<edges.length;e2++){
-          var A = nodes[edges[e2].a], B = nodes[edges[e2].b];
-          ctx.strokeStyle = rgba(accent, 0.14);
-          ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+        ctx.beginPath();
+        for(const {a,b} of links){
+          ctx.moveTo(a.x,a.y);
+          ctx.lineTo(b.x,b.y);
         }
-
-        for(var s=signals.length-1; s>=0; s--){
-          var sg = signals[s], ed = edges[sg.e];
-          if(!ed){ signals.splice(s,1); continue; }
-          var P = nodes[ed.a], Q = nodes[ed.b];
-          sg.t += sg.sp;
-          if(sg.t >= 1){
-            Q.lit = 1;
-            var next = [];
-            for(var e3=0;e3<edges.length;e3++) if(edges[e3].a === ed.b) next.push(e3);
-            signals.splice(s,1);
-            // never branch: one signal in, one signal out, so density stays flat
-            if(next.length && Math.random() < 0.62){
-              var pick = (Math.random()*next.length)|0;
-              signals.push({e:next[pick], t:0, sp:0.006 + Math.random()*0.006});
-            }
-            continue;
-          }
-          var x = P.x + (Q.x-P.x)*sg.t, y = P.y + (Q.y-P.y)*sg.t;
-          var tail = Math.max(0, sg.t - 0.30);
-          var soft = Math.sin(sg.t*Math.PI);
-          ctx.strokeStyle = rgba(accent, 0.20*soft);
-          ctx.lineWidth = 1.3;
+        ctx.stroke();
+        for(const {a,b,active} of links){
+          if(!active) continue;
+          const t = phase-a.col;
+          if(t<0 || t>1) continue;
+          const alpha = Math.sin(Math.PI*t);
+          const tail = Math.max(0,t-.19);
+          const dx = b.x-a.x, dy = b.y-a.y;
+          const x = a.x+dx*t, y = a.y+dy*t;
+          ctx.globalAlpha = alpha*.40;
           ctx.beginPath();
-          ctx.moveTo(P.x + (Q.x-P.x)*tail, P.y + (Q.y-P.y)*tail);
-          ctx.lineTo(x,y); ctx.stroke();
-          ctx.fillStyle = rgba(accent, 0.34*soft);
-          ctx.beginPath(); ctx.arc(x,y,1.7,0,6.2832); ctx.fill();
-          ctx.lineWidth = 1;
+          ctx.moveTo(a.x+dx*tail,a.y+dy*tail);
+          ctx.lineTo(x,y);
+          ctx.stroke();
+          dot(x,y,1.7,alpha*.72);
+          dot(x,y,4.3,alpha*.10);
         }
-
-        // nodes breathe on their own, independent of any travelling signal
-        var tsec = (ts - t0) / 1000;
-        for(var j=0;j<nodes.length;j++){
-          var nd = nodes[j];
-          var lit = Math.max(0, nd.lit);
-          var breathe = 0.5 + 0.5*Math.sin(tsec*0.9 + nd.ph*2.1);
-          var a = 0.20 + breathe*0.22 + lit*0.55;
-          var rr = nd.r * (0.86 + breathe*0.34) + lit*2.6;
-          ctx.fillStyle = rgba(accent, a);
-          ctx.beginPath(); ctx.arc(nd.x, nd.y, rr, 0, 6.2832); ctx.fill();
-          var halo = breathe*0.05 + lit*0.16;
-          if(halo > 0.02){
-            ctx.fillStyle = rgba(accent, halo);
-            ctx.beginPath(); ctx.arc(nd.x, nd.y, rr + 5 + 8*lit, 0, 6.2832); ctx.fill();
-          }
+        for(const n of nodes){
+          const distance = Math.abs(phase-n.col);
+          const dt = Math.min(distance,beats-distance);
+          const pulse = Math.exp(-dt*dt*23) * (n.focus ? 1 : .44);
+          const base = 1.8 + .7*Math.cos(n.phase);
+          dot(n.x,n.y,base + pulse*1.7,.34 + .61*pulse);
+          if(pulse > .02) dot(n.x,n.y,base + 7*pulse, .18*pulse);
         }
-        requestAnimationFrame(draw);
       }
-
-      build();
-      requestAnimationFrame(draw);
-      var rt; window.addEventListener('resize', function(){
-        clearTimeout(rt); rt = setTimeout(build, 180);
-      }, {passive:true});
+      let frame = 0, start = null, last = -1;
+      function animate(now){
+        if(start === null) start = now;
+        const position = ((now-start) / beatMs) % beats;
+        const phase = position - rPeak;
+        const current = (Math.floor(phase) + beats) % beats;
+        if(last !== current){ last = current; beatAt = now; }
+        // Use the trace's x coordinate, not its arc length, for steady timing.
+        sweep.setAttribute('gradientTransform','translate('+(position*beatPx - .90*W)+' 0)');
+        draw(phase);
+        frame = requestAnimationFrame(animate);
+      }
+      function refresh(){
+        cancelAnimationFrame(frame);
+        if(motion.matches || document.hidden) return;
+        layout();
+        frame = requestAnimationFrame(animate);
+      }
+      document.addEventListener('visibilitychange',refresh);
+      motion.addEventListener('change',refresh);
+      window.addEventListener('resize',layout,{passive:true});
+      refresh();
     }
 
     // ---- capability cards wired as nodes ----
@@ -804,7 +771,7 @@
       setTimeout(capBuild, 700);
     }
 
-    // scroll-zoom: the substrate pushes toward you as you descend
+    // Fade the network on scroll without shifting the columns off their peaks.
     var bg = document.getElementById('gridbg');
     var nw = document.getElementById('netwrap');
     if((bg || nw) && !reduce){
@@ -818,9 +785,7 @@
           bg.style.opacity = (0.42 * (1 - p*0.85)).toFixed(3);
         }
         if(nw){
-          // the network zooms a little less, so the two layers separate in depth
-          nw.style.transform = 'scale(' + (1 + p*0.42).toFixed(4) + ')';
-          nw.style.opacity = (1 - p*0.55).toFixed(3);
+          nw.style.opacity = ((window.innerWidth <= 720 ? .55 : .72) * (1-p*.55)).toFixed(3);
         }
         ticking = false;
       }
@@ -837,6 +802,7 @@
     if('IntersectionObserver' in window && !reduce){
       var groups = [];
       Array.prototype.forEach.call(document.querySelectorAll('section'), function(s){
+        if(s.id === 'contact') return; // Leave the email visible on short screens.
         var kids = s.querySelectorAll('.wrap > .eyebrow, .wrap > h2, .wrap > .note, .cap, .dl .row, .principle, .person');
         var list = kids.length ? Array.prototype.slice.call(kids) : Array.prototype.slice.call(s.querySelectorAll('.wrap > *'));
         list.forEach(function(el){ el.classList.add('rv'); });
