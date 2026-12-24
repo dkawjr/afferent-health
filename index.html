@@ -305,6 +305,7 @@
                 flex:0 0 auto; overflow:visible}
   .wordmark path{fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
   @media (min-width:1000px){
+    .hero > .wrap{width:100%; max-width:none; padding-inline:4vw}
     .hero .mission{max-width:none; font-size:clamp(15px,1.5vw,22px)}
     .hero .mission span{white-space:nowrap}
   }
@@ -366,9 +367,13 @@
   .naics-list strong{color:var(--ink)}
   .footer-fine{margin-top:18px; font-family:var(--mono); font-size:10.5px; color:var(--faint); text-align:center; letter-spacing:.05em}
 
-  .hero .ford-quote{max-width:43rem; margin:clamp(26px,4.5vh,48px) auto 0; padding:0}
-  .ford-quote blockquote{margin:0; color:var(--accent); font:italic clamp(18px,1.6vw,23px)/1.45 var(--serif); text-wrap:balance}
-  .ford-quote figcaption{margin-top:7px; color:var(--muted); font:13px/1.5 var(--sans)}
+  .hero .ford-quote{max-width:52rem; margin:clamp(32px,5.4svh,56px) auto 0; padding:0}
+  .ford-quote blockquote{margin:0; color:var(--accent); font:italic clamp(18px,1.52vw,22px)/1.46 var(--serif); text-wrap:balance}
+  @media (min-width:351px) and (max-width:780px){
+    .ford-quote blockquote span{display:block}
+  }
+  .ford-quote figcaption{margin-top:12px; color:var(--muted); font:11px/1.5 var(--sans);
+                         text-transform:uppercase; letter-spacing:.17em}
   .associates{padding:clamp(14px,2vw,24px) 0 20px}
   .associates h2{font-size:clamp(26px,3.2vw,38px); text-align:center}
   .associate-list{list-style:none; padding:0; max-width:1080px; margin:0 auto; display:flex;
@@ -416,14 +421,16 @@
          padding:clamp(36px,7svh,64px) 0 clamp(32px,5svh,48px)}
     .wrap{width:100%; max-width:100%; padding-inline:clamp(18px,5.6vw,30px)}
     .hero{min-height:0; padding:0}
+    .hero h1.wordmark{font-size:clamp(32px,9.75vw,57.6px)}
     .wave svg{height:min(22vh,180px)}          /* trace scaled to the smaller headline */
     #traceDim{opacity:.13}
     .net-wrap{opacity:.5}                       /* calmer substrate at phone density */
     .define{font-size:15px; line-height:1.5; margin:0 auto 20px; max-width:36ch; text-wrap:balance}
     .hero .mission{font-size:17.5px; line-height:1.5; margin:26px auto 0; max-width:38ch; text-wrap:balance}
     .hero .mission span + span{margin-top:.8rem}
-    .hero .ford-quote{max-width:34ch; margin-top:28px}
-    .ford-quote figcaption{margin-top:5px}
+    .hero .ford-quote{max-width:24rem; margin-top:clamp(28px,4.3svh,40px)}
+    .ford-quote blockquote{font-size:clamp(16px,4.4vw,19px)}
+    .ford-quote figcaption{font-size:10px; margin-top:10px; letter-spacing:.15em}
     .principals{padding:26px 0 32px}
     .principals .eyebrow, .contact .eyebrow{font-size:13.5px; margin-bottom:14px}
     .p-list{width:100%; min-width:0; gap:20px}
@@ -470,7 +477,7 @@
       </div>
       <p class="mission"><span>Afferent Health brings together physicians, scientists, and engineers to develop and evaluate emerging medical technologies.</span><span>We specialize in clinical research, artificial intelligence, and biomedical product development for industry and government partners.</span></p>
       <figure class="ford-quote">
-        <blockquote>“If I had asked people what they wanted, they would have said faster horses.”</blockquote>
+        <blockquote>“If I had asked people what they wanted, <span>they would have said faster horses.”</span></blockquote>
         <figcaption>Attributed to Henry Ford</figcaption>
       </figure>
     </div>
