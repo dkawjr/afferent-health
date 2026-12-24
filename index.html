@@ -369,17 +369,43 @@
   .hero .ford-quote{max-width:43rem; margin:clamp(26px,4.5vh,48px) auto 0; padding:0}
   .ford-quote blockquote{margin:0; color:var(--accent); font:italic clamp(18px,1.6vw,23px)/1.45 var(--serif); text-wrap:balance}
   .ford-quote figcaption{margin-top:7px; color:var(--muted); font:13px/1.5 var(--sans)}
-  .associates{padding:clamp(16px,3vw,38px) 0 20px}
+  .associates{padding:clamp(14px,2vw,24px) 0 20px}
   .associates h2{font-size:clamp(26px,3.2vw,38px); text-align:center}
-  .associate-list{list-style:none; padding:0; max-width:1140px; margin:26px auto 0; display:grid;
-                  grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(8px,1.2vw,16px)}
-  .associate-list a{background:white; display:flex; align-items:center; justify-content:center; padding:12px;
-                    height:clamp(76px,7.2vw,96px)}
-  .associate-list img{display:block; width:100%; height:100%; max-width:var(--mark-width,130px); object-fit:contain}
-  .associate-list .compact{--mark-width:76px}
-  .associate-list .lelantos{background:black}
-  @media(max-width:960px){.associate-list{grid-template-columns:repeat(3,minmax(0,1fr));max-width:660px}}
-  @media(max-width:540px){.associate-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:380px}}
+  .associate-list{list-style:none; padding:0; max-width:1080px; margin:0 auto; display:flex;
+                  align-items:center; justify-content:space-between; gap:18px}
+  .associates h2:not([hidden]) + .associate-list{margin-top:26px}
+  .associate-list a{display:flex; align-items:center; justify-content:center; height:78px;
+                    filter:grayscale(1) contrast(0) brightness(1.58) sepia(.08)}
+  .associate-list img{display:block; width:min(100%,var(--mark-width)); height:auto; max-height:72px;
+                      object-fit:contain; filter:contrast(.72) brightness(1.42)}
+  .associate-list .vetsez{--mark-width:124px}
+  .associate-list .ezlabs{--mark-width:76px}
+  .associate-list .mind{--mark-width:164px}
+  .associate-list .computing{--mark-width:94px}
+  .associate-list .lelantos{--mark-width:65px}
+  .associate-list .accenture{--mark-width:127px}
+  .associate-list .vetsez img,.associate-list .mind img{filter:url(#remove-paper) contrast(.8) brightness(1.3)}
+  .associate-list .lelantos img{filter:brightness(1.6)}
+  .associate-list .accenture img{filter:invert(1) hue-rotate(156deg) saturate(1.5); transform:translateY(-4px)}
+  @media(min-width:961px){
+    .associate-list a{width:var(--mark-width)}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .associate-list a{transition:filter .28s ease}
+  }
+  @media (hover:hover){
+    .associate-list a:hover{filter:none}
+  }
+  .associate-list a:focus-visible,.associate-list a:active{filter:none}
+  @media(max-width:960px){
+    .associate-list{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:660px; gap:16px 22px}
+  }
+  @media(max-width:540px){
+    .associate-list{grid-template-columns:repeat(2,minmax(0,1fr)); max-width:360px; gap:12px 26px}
+    .associate-list a{height:64px}
+    .associate-list img{max-height:60px; max-width:90%}
+    .associate-list .mind img{max-width:100%}
+  }
 
   @media (max-width:980px){.partner-grid{grid-template-columns:repeat(2,1fr)}}
 
@@ -419,7 +445,6 @@
     .naics-list{display:grid; gap:7px; padding:0 10px; font-size:10.5px}
     .site-footer{padding:30px 0 24px}
     .associates{padding:0}
-    .associate-list{gap:10px; margin-top:20px}
     .footer-fine{margin:24px auto 0}
   }
 </style>
@@ -461,16 +486,27 @@
 </main>
 
 <footer class="site-footer">
+  <!-- The two opaque logo files use white paper. Key it out only at display time. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="remove-paper" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0
+                                            0 1 0 0 0
+                                            0 0 1 0 0
+                                            -1.2 -1.2 -1.2 3.54 0"/>
+      </filter>
+    </defs>
+  </svg>
   <section class="associates" id="partners" aria-labelledby="associates-title">
     <div class="wrap">
       <h2 id="associates-title" hidden>Affiliates &amp; Associates</h2>
       <ul class="associate-list">
-        <li><a href="https://vetsez.com/"><img src="assets/partners/vetsez.png" alt="VetsEZ"></a></li>
-        <li><a class="compact" href="https://ezlabs.io/"><img src="assets/partners/ezlabs.png" alt="EZ Labs"></a></li>
-        <li><a href="https://mindcomputing.com/"><img src="assets/partners/mind-computing.png" alt="Mind Computing"></a></li>
-        <li><a class="compact" href="https://ezcjv.com/"><img src="assets/partners/ez-computing.png" alt="EZ Computing"></a></li>
-        <li><a class="compact lelantos" href="https://lelantosgroup.org/"><img src="assets/partners/lelantos-group.png" alt="Lelantos Group"></a></li>
-        <li><a href="https://www.accenture.com/"><img src="assets/partners/accenture.svg" alt="Accenture"></a></li>
+        <li><a class="vetsez" href="https://vetsez.com/"><img src="assets/partners/vetsez.png" alt="VetsEZ"></a></li>
+        <li><a class="ezlabs" href="https://ezlabs.io/"><img src="assets/partners/ezlabs.png" alt="EZ Labs"></a></li>
+        <li><a class="mind" href="https://mindcomputing.com/"><img src="assets/partners/mind-computing.png" alt="Mind Computing"></a></li>
+        <li><a class="computing" href="https://ezcjv.com/"><img src="assets/partners/ez-computing.png" alt="EZ Computing"></a></li>
+        <li><a class="lelantos" href="https://lelantosgroup.org/"><img src="assets/partners/lelantos-group.png" alt="Lelantos Group"></a></li>
+        <li><a class="accenture" href="https://www.accenture.com/"><img src="assets/partners/accenture.svg" alt="Accenture"></a></li>
       </ul>
     </div>
   </section>
